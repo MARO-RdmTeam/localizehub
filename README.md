@@ -18,6 +18,23 @@ AI-powered localization for video games. Translate game text with placeholders, 
 - AI translation jobs and suggestions (optional). Connect your own OpenAI-compatible, LibreTranslate or Google Cloud key in the workspace settings.
 - Export back to the original format with only translated strings changed.
 
+## نظرة عامة بالعربية
+
+<div dir="rtl" align="right">
+
+**LocalizeHub** منصة احترافية لتعريب ألعاب الفيديو وترجمتها. ارفع ملفات لعبتك، وترجم في محرر سريع، واحمِ المتغيرات ومعجم مصطلحاتك، ثم راجع الجودة وصدّر الملف بنفس الصيغة الأصلية.
+
+- ارفع ملفات اللعبة بصيغ JSON وYAML وCSV وTXT وPO وXLIFF وRESX وXML.
+- حرّر الترجمات في محرر سريع مع حفظ تلقائي وفلاتر وإجراءات جماعية واختصارات لوحة المفاتيح.
+- حماية المتغيرات مثل `{name}` و`%s` و`%1$d` و`[[key]]` والوسوم من التعديل.
+- معجم مصطلحات يفرض استخدام المصطلحات الصحيحة.
+- 20 فحص جودة للنصوص الناقصة والمتغيرات والوسوم والطول وفحوص خاصة بالعربية (الاتجاه، الترقيم، الأرقام، الكشيدة).
+- معاينة عربية بخط عربي واضح واتجاه صحيح.
+- ترجمة واقتراحات بالذكاء الاصطناعي اختيارية عبر مفتاحك الخاص.
+- تصدير الملف بنفس الصيغة الأصلية مع تغيير النصوص المترجمة فقط.
+
+</div>
+
 ## Quick start
 
 ### 1. Backend
