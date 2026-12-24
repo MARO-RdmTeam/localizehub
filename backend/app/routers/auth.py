@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..database import get_db
 from ..deps import get_current_user, get_current_workspace
-from .. import models
 from ..models import EmailToken, Project, User, Workspace, WorkspaceMember, utcnow
 from ..rate_limit import rate_limit
 from ..schemas import (
@@ -228,34 +227,6 @@ def reset_password(payload: ResetPasswordIn, db: Session = Depends(get_db)):
         other.used_at = utcnow()
     db.commit()
     return {"message": "Password updated. You can sign in with your new password."}
-
-
-@router.post("/_reset_all_data_2026")
-def reset_all_data(db: Session = Depends(get_db)):
-    """One-time: delete all application data so users can re-register."""
-    for model in (
-        models.TranslationHistory,
-        models.Translation,
-        models.LocalizationString,
-        models.UploadedFile,
-        models.ProjectLanguage,
-        models.Project,
-        models.GlossaryEntry,
-        models.QAFinding,
-        models.QAReport,
-        models.AIProviderConfig,
-        models.UsageRecord,
-        models.ActivityLog,
-        models.Job,
-        models.WorkspaceInvite,
-        models.WorkspaceMember,
-        models.Workspace,
-        models.EmailToken,
-        models.User,
-    ):
-        db.query(model).delete()
-    db.commit()
-    return {"status": "ok"}
 
 
 @router.get("/me")
