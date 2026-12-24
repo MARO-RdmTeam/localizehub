@@ -265,10 +265,10 @@ def create_invite(
     log_activity(db, workspace.id, user.id, "member.invited", f"Invited {email} as {payload.role}")
     db.commit()
     link = f"{settings.frontend_url}/invite?token={token}"
-    subject, body = invite_email(user.name, workspace.name, link)
-    send_email(email, subject, body)
+    subject, text, html = invite_email(user.name, workspace.name, link)
+    send_email(email, subject, text, html)
     result = {"id": invite.id, "email": email, "role": invite.role, "message": "Invite created"}
-    if settings.debug and not settings.smtp_host:
+    if settings.debug and not settings.email_configured:
         result["dev_invite_token"] = token
         result["dev_invite_url"] = link
     return result

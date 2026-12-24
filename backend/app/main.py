@@ -68,6 +68,10 @@ def on_startup() -> None:
     init_db()
     if settings.secret_key in ("dev-insecure-secret-change-me", "change-me-to-a-long-random-secret"):
         logger.warning("SECRET_KEY is using an insecure default. Set a strong SECRET_KEY in production.")
+    if settings.email_configured:
+        logger.info("Email provider: %s (sender: %s)", settings.email_provider, settings.smtp_from)
+    else:
+        logger.warning("Email is not configured. Set BREVO_API_KEY (recommended on Render) or SMTP_HOST. Links will only be logged.")
 
 
 for router in (

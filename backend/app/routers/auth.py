@@ -33,7 +33,7 @@ from ..services.translator import ai_chars_used_this_month
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-DEV_TOKEN_RETURN = lambda: settings.debug and not settings.smtp_host  # noqa: E731
+DEV_TOKEN_RETURN = lambda: settings.debug and not settings.email_configured  # noqa: E731
 
 
 def _issue_token(db: Session, user_id: str, kind: str, ttl_minutes: int) -> str:
@@ -98,8 +98,8 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)):
     db.commit()
 
     link = f"{settings.frontend_url}/verify-email?token={token}"
-    subject, body = verification_email(name, link)
-    send_email(email, subject, body)
+    subject, text, html = verification_email(name, link)
+    send_email(email, subject, text, html)
     response = {"message": "Account created. Check your email to verify your address."}
     if DEV_TOKEN_RETURN():
         response["dev_verify_token"] = token
@@ -186,8 +186,8 @@ def resend_verification(payload: ForgotPasswordIn, db: Session = Depends(get_db)
     token = _issue_token(db, user.id, "verify", 60 * 24)
     db.commit()
     link = f"{settings.frontend_url}/verify-email?token={token}"
-    subject, body = verification_email(user.name, link)
-    send_email(user.email, subject, body)
+    subject, text, html = verification_email(user.name, link)
+    send_email(user.email, subject, text, html)
     if DEV_TOKEN_RETURN():
         generic["dev_verify_token"] = token
         generic["dev_verify_url"] = link
@@ -203,8 +203,8 @@ def forgot_password(payload: ForgotPasswordIn, db: Session = Depends(get_db)):
     token = _issue_token(db, user.id, "reset", 60)
     db.commit()
     link = f"{settings.frontend_url}/reset-password?token={token}"
-    subject, body = reset_email(user.name, link)
-    send_email(user.email, subject, body)
+    subject, text, html = reset_email(user.name, link)
+    send_email(user.email, subject, text, html)
     if DEV_TOKEN_RETURN():
         generic["dev_reset_token"] = token
         generic["dev_reset_url"] = link

@@ -99,7 +99,8 @@ Open `http://localhost:3000`.
 | `MAX_UPLOAD_MB` | backend | Upload size limit, default 10 |
 | `MAX_STRINGS_PER_PROJECT` | backend | Project string cap, default 50000 |
 | `RATE_LIMIT_PER_MINUTE` | backend | Global per-IP limit, default 300 |
-| `SMTP_HOST` ... `SMTP_FROM` | backend | Optional. Empty host logs emails instead of sending |
+| `BREVO_API_KEY` | backend | Optional. Brevo HTTPS API key for sending email (recommended on Render free) |
+| `SMTP_HOST` ... `SMTP_FROM` | backend | Optional. SMTP sending. Empty host and no Brevo key logs emails instead of sending |
 | `DEFAULT_PLAN` | backend | Plan for new workspaces: `free`, `indie` or `studio` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_INDIE`, `STRIPE_PRICE_STUDIO` | backend | Optional. Billing checkout is disabled when unset |
 | `OPENAI_API_KEY` | backend | Optional platform fallback AI key |
@@ -179,28 +180,30 @@ Each push to the default branch redeploys both apps.
 
 ### Email on the hosted app
 
-With `DEBUG=false` and no SMTP, sign-up, reset and invite links are written to the Render log only. Users cannot open them. To send real email, set these variables on the Render service. Any SMTP provider works. The steps below use [Brevo](https://www.brevo.com), which has a free plan (300 emails per day).
+With `DEBUG=false` and no email settings, sign-up, reset and invite links are written to the Render log only. Users cannot open them.
 
-1. Create a free Brevo account.
-2. In Brevo, open **Senders, Domains & Dedicated IPs → Senders** and add the address you will send from. Click the link in the Brevo email to verify the sender. With no own domain, use a Gmail or other address you own. With a domain, authenticate the domain (DKIM) for better delivery.
-3. Open **SMTP & API → SMTP** (https://app.brevo.com/settings/keys/smtp). Copy the **SMTP login** and click **Generate a new SMTP key**. Copy the key. This is the SMTP key, not an API key.
+**Important:** Render free web services block outbound traffic on SMTP ports `25`, `465` and `587` (see [Render docs](https://render.com/docs/outbound-connections)). Plain SMTP cannot work on the free plan. Use an email provider's HTTPS API on port 443 instead. LocalizeHub supports the [Brevo](https://www.brevo.com) HTTPS API (free plan: 300 emails per day) with the `BREVO_API_KEY` variable.
+
+1. Create a free Brevo account. Open the activation email that Brevo sends you.
+2. In Brevo, open **Senders, Domains & Dedicated IPs → Senders** and add the address you will send from. Click the link in the Brevo email to verify the sender. With no own domain, use a Gmail or other address you own.
+3. Open **SMTP & API → API keys** (https://app.brevo.com/settings/keys/api). Click **Generate a new API key**, copy the key (`xkeysib-...`), and store it.
 4. On the Render service, open **Environment** and add these values:
 
 | Variable | Value |
 | --- | --- |
-| `SMTP_HOST` | `smtp-relay.brevo.com` |
-| `SMTP_PORT` | `587` |
-| `SMTP_USER` | the SMTP login from Brevo (your account email or `ID@smtp-brevo.com`) |
-| `SMTP_PASSWORD` | the SMTP key from Brevo |
+| `BREVO_API_KEY` | the Brevo API key (`xkeysib-...`) |
 | `SMTP_FROM` | `LocalizeHub <the verified sender address>` |
 
-5. Save. Render restarts the API. Register a test account. The verify email arrives in the inbox. If it does not, open **Logs** and look for `Failed to send email` or `SMTP`. With `DEBUG=false`, the link is not shown in the app and not logged when SMTP is set.
+5. Save. Render restarts the API. Open `https://localizehub-api.onrender.com/api/health`. It shows `"email":"brevo"` when the key is loaded.
+6. Register a test account. The verify email arrives in the inbox. If it does not, open **Logs** and look for `Brevo API rejected` or `Failed to send email`.
 
 Notes:
-- Use port `587`. The app uses STARTTLS on this port. Port `465` is not supported.
-- The link in each email uses `FRONTEND_URL`. Keep it equal to your Vercel URL.
+- `BREVO_API_KEY` wins over SMTP when both are set.
+- SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`) still works locally and on hosts that allow port 587 (not Render free).
 - Brevo checks the sender. If `SMTP_FROM` uses an address you did not verify in Brevo, Brevo rejects the message.
+- The link in each email uses `FRONTEND_URL`. Keep it equal to your Vercel URL.
 - Invite links expire after 7 days, reset links after 60 minutes, verify links after 24 hours.
+- Already registered before email worked? Open the login page, enter your email and password, then click **Send a new verification link**.
 
 ### Other hosts
 

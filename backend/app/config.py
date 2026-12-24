@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = "LocalizeHub <no-reply@localizehub.app>"
+    # Brevo transactional email API key (xkeysib-...). Preferred on hosts that
+    # block outbound SMTP ports, such as Render free web services.
+    brevo_api_key: str = ""
 
     default_plan: str = "free"
     plan_limits_json: str = ""
@@ -99,6 +102,18 @@ class Settings(BaseSettings):
         if value.startswith("postgresql://"):
             return "postgresql+psycopg2://" + value[len("postgresql://"):]
         return value
+
+    @property
+    def email_provider(self) -> str:
+        if self.brevo_api_key:
+            return "brevo"
+        if self.smtp_host:
+            return "smtp"
+        return ""
+
+    @property
+    def email_configured(self) -> bool:
+        return bool(self.email_provider)
 
     @property
     def cors_origin_list(self) -> list[str]:

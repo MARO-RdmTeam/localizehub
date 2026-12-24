@@ -31,13 +31,9 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASSWORD
+      # Render free web services block outbound SMTP ports (25, 465, 587).
+      # Use the Brevo HTTPS API key (or another provider's HTTPS API).
+      - key: BREVO_API_KEY
         sync: false
       - key: SMTP_FROM
         sync: false

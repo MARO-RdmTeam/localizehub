@@ -30,7 +30,7 @@ dashboard_router = APIRouter(prefix="/api", tags=["dashboard"])
 
 @public_router.get("/health")
 def health():
-    return {"status": "ok", "service": settings.app_name}
+    return {"status": "ok", "service": settings.app_name, "email": settings.email_provider or "not_configured"}
 
 
 @public_router.get("/public/plans")
