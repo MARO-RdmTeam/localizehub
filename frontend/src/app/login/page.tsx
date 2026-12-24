@@ -28,7 +28,6 @@ export default function LoginPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setInfo(null);
     setBusy(true);
     try {
       await login(email.trim(), password);
