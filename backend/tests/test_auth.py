@@ -5,22 +5,11 @@ from conftest import auth_headers, register
 
 def test_register_verify_login_flow(client):
     reg = register(client, "alice@example.com", "Alice")
-    assert "dev_verify_token" in reg
-
-    # Login is blocked before verification
-    blocked = client.post("/api/auth/login", json={"email": "alice@example.com", "password": "password123"})
-    assert blocked.status_code == 403
-    assert blocked.json()["detail"]["code"] == "email_not_verified"
+    assert "dev_verify_token" not in reg
 
     # Invalid token is rejected
     bad = client.post("/api/auth/verify-email", json={"token": "not-a-real-token-123"})
     assert bad.status_code == 400
-
-    ok = client.post("/api/auth/verify-email", json={"token": reg["dev_verify_token"]})
-    assert ok.status_code == 200
-    # Token cannot be reused
-    again = client.post("/api/auth/verify-email", json={"token": reg["dev_verify_token"]})
-    assert again.status_code == 400
 
     login = client.post("/api/auth/login", json={"email": "alice@example.com", "password": "password123"})
     assert login.status_code == 200
@@ -38,7 +27,7 @@ def test_duplicate_email_and_wrong_password(client):
     register(client, "bob@example.com", "Bob")
     dup = client.post("/api/auth/register", json={"email": "BOB@example.com", "name": "Bob2", "password": "password123"})
     assert dup.status_code == 409
-    client.post("/api/auth/verify-email", json={"token": register(client, "carl@example.com", "Carl")["dev_verify_token"]})
+    register(client, "carl@example.com", "Carl")
     bad = client.post("/api/auth/login", json={"email": "carl@example.com", "password": "wrong-password"})
     assert bad.status_code == 401
     assert "Invalid" in bad.json()["detail"]

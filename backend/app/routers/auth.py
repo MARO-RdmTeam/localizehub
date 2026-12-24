@@ -83,7 +83,7 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)):
     if db.query(User).filter(func.lower(User.email) == email).first():
         raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists")
     name = payload.name.strip()
-    user = User(email=email, name=name, password_hash=hash_password(payload.password), is_verified=False)
+    user = User(email=email, name=name, password_hash=hash_password(payload.password), is_verified=True)
     db.add(user)
     db.flush()
 
@@ -93,18 +93,10 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)):
     db.flush()
     db.add(WorkspaceMember(workspace_id=workspace.id, user_id=user.id, role="owner"))
 
-    token = _issue_token(db, user.id, "verify", 60 * 24)
     log_activity(db, workspace.id, user.id, "account.created", f"{email} created an account")
     db.commit()
 
-    link = f"{settings.frontend_url}/verify-email?token={token}"
-    subject, text, html = verification_email(name, link)
-    send_email(email, subject, text, html)
-    response = {"message": "Account created. Check your email to verify your address."}
-    if DEV_TOKEN_RETURN():
-        response["dev_verify_token"] = token
-        response["dev_verify_url"] = link
-    return response
+    return {"message": "Account created. You can sign in now."}
 
 
 @router.post("/login", dependencies=[Depends(rate_limit(20, "auth:login"))])

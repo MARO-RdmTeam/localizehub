@@ -14,6 +14,7 @@ os.environ["DEFAULT_PLAN"] = "studio"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["SMTP_HOST"] = ""
 os.environ["BREVO_API_KEY"] = ""
+os.environ["RESEND_API_KEY"] = ""
 os.environ["MAILJET_API_KEY"] = ""
 os.environ["MAILJET_API_SECRET"] = ""
 os.environ["RATE_LIMIT_PER_MINUTE"] = "100000"
@@ -54,10 +55,6 @@ def register(client, email="dev@example.com", name="Dev", password="password123"
 
 def auth_headers(client, email="dev@example.com", name="Dev", password="password123"):
     reg = register(client, email, name, password)
-    token = reg.get("dev_verify_token")
-    assert token, "DEBUG mode must return dev_verify_token when SMTP is not configured"
-    verify = client.post("/api/auth/verify-email", json={"token": token})
-    assert verify.status_code == 200, verify.text
     login = client.post("/api/auth/login", json={"email": email, "password": password})
     assert login.status_code == 200, login.text
     return {"Authorization": f"Bearer {login.json()['access_token']}"}

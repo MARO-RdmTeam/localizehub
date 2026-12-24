@@ -79,6 +79,12 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = "LocalizeHub <no-reply@localizehub.app>"
+    # Resend transactional email API key (re_...). Free plan: 3000 emails/month,
+    # 100/day, no credit card. Uses HTTPS on port 443.
+    resend_api_key: str = ""
+    # SendGrid transactional email API key (SG....). Free plan: 100 emails/day,
+    # no credit card. Uses HTTPS on port 443.
+    sendgrid_api_key: str = ""
     # Brevo transactional email API key (xkeysib-...). Preferred on hosts that
     # block outbound SMTP ports, such as Render free web services.
     brevo_api_key: str = ""
@@ -109,6 +115,10 @@ class Settings(BaseSettings):
 
     @property
     def email_provider(self) -> str:
+        if self.resend_api_key:
+            return "resend"
+        if self.sendgrid_api_key:
+            return "sendgrid"
         if self.brevo_api_key:
             return "brevo"
         if self.mailjet_api_key and self.mailjet_api_secret:

@@ -33,6 +33,10 @@ services:
         sync: false
       # Render free web services block outbound SMTP ports (25, 465, 587).
       # Use an HTTPS email API. Mailjet free plan: 6,000 emails/month, no card.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
       - key: MAILJET_API_KEY
         sync: false
       - key: MAILJET_API_SECRET
