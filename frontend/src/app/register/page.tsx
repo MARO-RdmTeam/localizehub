@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { MailCheck } from "lucide-react";
+
 import { AuthShell, FormError } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -48,23 +48,11 @@ export default function RegisterPage() {
 
   if (done) {
     return (
-      <AuthShell title="Check your email" description="One more step to activate your account.">
+      <AuthShell title="Account created" description="You can sign in now.">
         <div className="flex flex-col items-center gap-3 py-2 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full border border-success/30 bg-success/10 text-success">
-            <MailCheck className="size-5" />
-          </span>
           <p className="text-[13.5px] leading-relaxed text-muted">{done.message}</p>
-          {done.dev_verify_url && (
-            <div className="w-full rounded-lg border border-accent/30 bg-accent-soft px-3 py-2.5 text-[12.5px] leading-relaxed text-accent">
-              Email delivery is not configured on this server (development mode).{" "}
-              <a href={done.dev_verify_url} className="font-medium underline">
-                Verify your email now
-              </a>
-              .
-            </div>
-          )}
           <Link href="/login" className="mt-2 w-full">
-            <Button variant="secondary" className="w-full">Go to sign in</Button>
+            <Button className="w-full">Go to sign in</Button>
           </Link>
         </div>
       </AuthShell>
