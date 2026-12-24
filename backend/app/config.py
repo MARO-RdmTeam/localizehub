@@ -82,6 +82,10 @@ class Settings(BaseSettings):
     # Brevo transactional email API key (xkeysib-...). Preferred on hosts that
     # block outbound SMTP ports, such as Render free web services.
     brevo_api_key: str = ""
+    # Mailjet transactional email API keys (API key + secret key). Free plan:
+    # 6,000 emails/month, 200/day, no credit card. Uses HTTPS on port 443.
+    mailjet_api_key: str = ""
+    mailjet_api_secret: str = ""
 
     default_plan: str = "free"
     plan_limits_json: str = ""
@@ -107,6 +111,8 @@ class Settings(BaseSettings):
     def email_provider(self) -> str:
         if self.brevo_api_key:
             return "brevo"
+        if self.mailjet_api_key and self.mailjet_api_secret:
+            return "mailjet"
         if self.smtp_host:
             return "smtp"
         return ""

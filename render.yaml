@@ -32,7 +32,11 @@ services:
       - key: CORS_ORIGINS
         sync: false
       # Render free web services block outbound SMTP ports (25, 465, 587).
-      # Use the Brevo HTTPS API key (or another provider's HTTPS API).
+      # Use an HTTPS email API. Mailjet free plan: 6,000 emails/month, no card.
+      - key: MAILJET_API_KEY
+        sync: false
+      - key: MAILJET_API_SECRET
+        sync: false
       - key: BREVO_API_KEY
         sync: false
       - key: SMTP_FROM

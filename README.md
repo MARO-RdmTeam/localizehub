@@ -99,7 +99,8 @@ Open `http://localhost:3000`.
 | `MAX_UPLOAD_MB` | backend | Upload size limit, default 10 |
 | `MAX_STRINGS_PER_PROJECT` | backend | Project string cap, default 50000 |
 | `RATE_LIMIT_PER_MINUTE` | backend | Global per-IP limit, default 300 |
-| `BREVO_API_KEY` | backend | Optional. Brevo HTTPS API key for sending email (recommended on Render free) |
+| `MAILJET_API_KEY`, `MAILJET_API_SECRET` | backend | Optional. Mailjet HTTPS email API keys (recommended on Render free) |
+| `BREVO_API_KEY` | backend | Optional. Brevo HTTPS email API key |
 | `SMTP_HOST` ... `SMTP_FROM` | backend | Optional. SMTP sending. Empty host and no Brevo key logs emails instead of sending |
 | `DEFAULT_PLAN` | backend | Plan for new workspaces: `free`, `indie` or `studio` |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_INDIE`, `STRIPE_PRICE_STUDIO` | backend | Optional. Billing checkout is disabled when unset |
@@ -182,25 +183,48 @@ Each push to the default branch redeploys both apps.
 
 With `DEBUG=false` and no email settings, sign-up, reset and invite links are written to the Render log only. Users cannot open them.
 
-**Important:** Render free web services block outbound traffic on SMTP ports `25`, `465` and `587` (see [Render docs](https://render.com/docs/outbound-connections)). Plain SMTP cannot work on the free plan. Use an email provider's HTTPS API on port 443 instead. LocalizeHub supports the [Brevo](https://www.brevo.com) HTTPS API (free plan: 300 emails per day) with the `BREVO_API_KEY` variable.
+**Important:** Render free web services block outbound traffic on SMTP ports `25`, `465` and `587` (see [Render docs](https://render.com/docs/outbound-connections)). Plain SMTP cannot work on the free plan. Use an email provider's HTTPS API on port 443 instead.
+
+LocalizeHub supports two HTTPS email APIs. Pick one:
+
+- **Mailjet** (recommended): free plan with 6,000 emails per month, 200 per day, no credit card. Single sender address verification, no domain needed.
+- **Brevo**: free plan with 300 emails per day. Some new accounts must wait for Brevo account approval before sending.
+
+#### Option A: Mailjet
+
+1. Create a free account at [mailjet.com](https://www.mailjet.com) (no card needed).
+2. Open **Account Settings → Senders & Domains** (https://app.mailjet.com/account/sender). Click **Add a domain or sender address → Add a sender address** and enter the address you will send from (a Gmail address you own is fine). Click the link in the Mailjet email to validate it. Your sign-up email is validated automatically.
+3. Open **API Key Management** (https://app.mailjet.com/account/api_keys). Copy the **API Key** and the **Secret Key**. Both exist from sign-up.
+4. On the Render service, open **Environment** and add:
+
+| Variable | Value |
+| --- | --- |
+| `MAILJET_API_KEY` | the Mailjet API Key |
+| `MAILJET_API_SECRET` | the Mailjet Secret Key |
+| `SMTP_FROM` | `LocalizeHub <the validated sender address>` |
+
+5. Save. Render restarts the API. Open `https://localizehub-api.onrender.com/api/health`. It shows `"email":"mailjet"` when the keys are loaded.
+6. Register a test account. The verify email arrives in the inbox. If it does not, open **Logs** and look for `Mailjet API rejected` or `Failed to send email`.
+
+#### Option B: Brevo
 
 1. Create a free Brevo account. Open the activation email that Brevo sends you.
-2. In Brevo, open **Senders, Domains & Dedicated IPs → Senders** and add the address you will send from. Click the link in the Brevo email to verify the sender. With no own domain, use a Gmail or other address you own.
+2. In Brevo, open **Senders, Domains & Dedicated IPs → Senders** and add and verify the address you will send from.
 3. Open **SMTP & API → API keys** (https://app.brevo.com/settings/keys/api). Click **Generate a new API key**, copy the key (`xkeysib-...`), and store it.
-4. On the Render service, open **Environment** and add these values:
+4. On the Render service, open **Environment** and add:
 
 | Variable | Value |
 | --- | --- |
 | `BREVO_API_KEY` | the Brevo API key (`xkeysib-...`) |
 | `SMTP_FROM` | `LocalizeHub <the verified sender address>` |
 
-5. Save. Render restarts the API. Open `https://localizehub-api.onrender.com/api/health`. It shows `"email":"brevo"` when the key is loaded.
-6. Register a test account. The verify email arrives in the inbox. If it does not, open **Logs** and look for `Brevo API rejected` or `Failed to send email`.
+5. Save. Render restarts the API. `/api/health` shows `"email":"brevo"` when the key is loaded.
 
-Notes:
-- `BREVO_API_KEY` wins over SMTP when both are set.
+#### Notes
+
+- Provider order: `BREVO_API_KEY`, then `MAILJET_API_KEY` + `MAILJET_API_SECRET`, then SMTP.
 - SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`) still works locally and on hosts that allow port 587 (not Render free).
-- Brevo checks the sender. If `SMTP_FROM` uses an address you did not verify in Brevo, Brevo rejects the message.
+- The provider checks the sender. If `SMTP_FROM` uses an address you did not validate, the email is rejected.
 - The link in each email uses `FRONTEND_URL`. Keep it equal to your Vercel URL.
 - Invite links expire after 7 days, reset links after 60 minutes, verify links after 24 hours.
 - Already registered before email worked? Open the login page, enter your email and password, then click **Send a new verification link**.

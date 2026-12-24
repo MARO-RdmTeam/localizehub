@@ -14,6 +14,8 @@ os.environ["DEFAULT_PLAN"] = "studio"
 os.environ["SECRET_KEY"] = "test-secret-key-not-for-production"
 os.environ["SMTP_HOST"] = ""
 os.environ["BREVO_API_KEY"] = ""
+os.environ["MAILJET_API_KEY"] = ""
+os.environ["MAILJET_API_SECRET"] = ""
 os.environ["RATE_LIMIT_PER_MINUTE"] = "100000"
 
 import pytest  # noqa: E402

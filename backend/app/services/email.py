@@ -12,6 +12,39 @@ from ..config import settings
 logger = logging.getLogger("localizehub.email")
 
 BREVO_API_URL = "https://api.brevo.com/v3/smtp/email"
+MAILJET_API_URL = "https://api.mailjet.com/v3.1/send"
+
+
+def _send_via_mailjet_api(to: str, subject: str, text_body: str, html_body: str | None) -> bool:
+    """Send over HTTPS with the Mailjet Send API v3.1 (works on Render free)."""
+    name, address = parseaddr(settings.smtp_from)
+    message: dict = {
+        "From": {"Email": address or settings.smtp_from, "Name": name or settings.app_name},
+        "To": [{"Email": to}],
+        "Subject": subject,
+        "TextPart": text_body,
+    }
+    if html_body:
+        message["HTMLPart"] = html_body
+    resp = httpx.post(
+        MAILJET_API_URL,
+        auth=(settings.mailjet_api_key, settings.mailjet_api_secret),
+        headers={"content-type": "application/json", "accept": "application/json"},
+        json={"Messages": [message]},
+        timeout=15,
+    )
+    if resp.status_code >= 400:
+        logger.error("Mailjet API rejected the email to %s: %s %s", to, resp.status_code, resp.text[:500])
+        return False
+    try:
+        status = resp.json()["Messages"][0]["Status"]
+    except (ValueError, KeyError, IndexError, TypeError):
+        status = ""
+    if status and status != "success":
+        logger.error("Mailjet API did not send the email to %s: %s", to, resp.text[:500])
+        return False
+    logger.info("Email sent to %s via Mailjet API", to)
+    return True
 
 
 def _send_via_brevo_api(to: str, subject: str, text_body: str, html_body: str | None) -> bool:
@@ -69,15 +102,18 @@ def send_email(to: str, subject: str, text_body: str, html_body: str | None = No
     """
     if not settings.email_configured:
         logger.warning(
-            "Email is not configured (no BREVO_API_KEY and no SMTP_HOST). Email to %s was not sent: %s\n%s",
+            "Email is not configured (no MAILJET_API_KEY/MAILJET_API_SECRET, BREVO_API_KEY or SMTP_HOST). "
+            "Email to %s was not sent: %s\n%s",
             to,
             subject,
             text_body,
         )
         return False
     try:
-        if settings.brevo_api_key:
+        if settings.email_provider == "brevo":
             return _send_via_brevo_api(to, subject, text_body, html_body)
+        if settings.email_provider == "mailjet":
+            return _send_via_mailjet_api(to, subject, text_body, html_body)
         return _send_via_smtp(to, subject, text_body, html_body)
     except Exception:  # noqa: BLE001 - never crash the request on mail failure
         logger.exception("Failed to send email to %s", to)

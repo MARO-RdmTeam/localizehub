@@ -71,7 +71,7 @@ def on_startup() -> None:
     if settings.email_configured:
         logger.info("Email provider: %s (sender: %s)", settings.email_provider, settings.smtp_from)
     else:
-        logger.warning("Email is not configured. Set BREVO_API_KEY (recommended on Render) or SMTP_HOST. Links will only be logged.")
+        logger.warning("Email is not configured. Set MAILJET_API_KEY and MAILJET_API_SECRET (free, works on Render free), BREVO_API_KEY, or SMTP_HOST. Links will only be logged.")
 
 
 for router in (
