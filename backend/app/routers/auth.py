@@ -229,15 +229,6 @@ def reset_password(payload: ResetPasswordIn, db: Session = Depends(get_db)):
     return {"message": "Password updated. You can sign in with your new password."}
 
 
-@router.post("/_cleanup_old_tokens_2026")
-def cleanup_old_tokens(db: Session = Depends(get_db)):
-    """One-time cleanup: mark all users verified and delete old email tokens."""
-    updated = db.query(User).update({"is_verified": True})
-    deleted = db.query(EmailToken).delete()
-    db.commit()
-    return {"verified_users": updated, "deleted_tokens": deleted}
-
-
 @router.get("/me")
 def me(
     user: User = Depends(get_current_user),
